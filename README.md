@@ -8,8 +8,7 @@ Requisitos y Pasos para modificar la documentación:
 ### Requisitos
 
 Tener instalado [Node.js](https://nodejs.org/) y [Yarn](https://yarnpkg.com/).
-Actualmente se utiliza la versión 20. Revisar documentación de docusaurus para
-determinar la versión minima requerida de node y yarn.
+Se requiere Node.js 22.12 o posterior.
 
 ### Instalación para Desarrollo
 

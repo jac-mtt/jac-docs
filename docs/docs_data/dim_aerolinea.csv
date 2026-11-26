@@ -1,6 +1,9 @@
 nombre_columna,tipo_dato,descripcion
 oaci,string,Código OACI/ICAO (3 letras) de la aerolínea.
-iata,string?,Código IATA (2 letras) de la aerolínea. No todas tienen este código.
+iata,string?,Código IATA de dos caracteres alfanuméricos de la aerolínea. No todas tienen este código.
+grupo_cod,string?,Código del grupo empresarial al que pertenece la aerolínea.
 nombre,string,Nombre completo de la aerolínea.
-es_aerolinea_carga,bool,Verdadero si la aerolínea es exclusiva de carga.
-pais_iso,string,País de la aerolínea en formato ISO 3166.
+grupo_desc,string?,Nombre del grupo empresarial al que pertenece la aerolínea.
+es_carga,bool,Verdadero si la aerolínea es exclusiva de carga.
+pais_iso_alpha2,string,Código de país de la aerolínea en formato ISO 3166-1 alfa-2.
+vigente_hasta,datetime?,Fecha y hora para determinar si la aerolínea debe ser considerada en un registro de las series de datos.

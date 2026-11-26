@@ -11,28 +11,40 @@ import imgImportCsvExcel from '@site/static/img/excel-import-csv.png';
 
 ### ¿Cómo Descargo los Datos de la Plataforma?
 
-Según el manual de usuario de Datos.Gob, existen dos formas principales para consumir y reutilizar los datos públicos:
+En Datos.Gob, es posible obtener los datos de tres formas.
 
-1. **Descarga Manual (Portal Web)**: Accediendo libremente al portal, buscando el conjunto de datos y presionando el
-botón "Descargar" sobre el recurso para obtenerlo en formatos como CSV, Excel o JSON. 
-(Ejemplo: [Bitácora de operaciones](https://datos.gob.cl/dataset/operaciones-aeronaves/resource/5bc8842e-d95a-4f8f-8ec6-acfbe700258a))
+1. **Descarga manual desde el portal.** Buscar el conjunto de datos, abrir el
+   recurso y presionar el botón "Descargar". Según el recurso, el archivo puede estar
+   disponible en formatos como CSV, Excel o JSON. Por ejemplo, se puede descargar
+   la [Bitácora de operaciones](https://datos.gob.cl/dataset/operaciones-aeronaves/resource/5bc8842e-d95a-4f8f-8ec6-acfbe700258a).
 
-<figure style={{ textAlign:"center" }}>
-  <img src={imgDescargaNormal} alt="Descarga manual en Datos.Gob" />
-</figure>
+   <figure style={{ textAlign:"center" }}>
+     <img src={imgDescargaNormal} alt="Descarga manual en Datos.Gob" />
+   </figure>
 
-2. **Consumo Automatizado (API CKAN)**: Interactuando directamente con la API para automatizaciones.
-Permite realizar consultas avanzadas (filtrado, límite de resultados, entre otros) al endpoint `datastore_search`
-utilizando el `resource_id` del conjunto de datos. Al presionar en el botón "API de datos" se pueden ver ejemplos de uso.
+2. **Descarga desde la URL del recurso.** En la página del recurso, hacer clic en
+   el enlace que aparece junto a "URL", debajo del nombre del recurso, para
+   descargar el archivo.
 
-<figure style={{ textAlign:"center" }}>
-  <img src={imgDescargaApi} alt="Uso de la API en Datos.Gob" />
-</figure>
+   <figure style={{ textAlign:"center" }}>
+     <img src={imgDescargaUrl} alt="URL de descarga en la página del recurso" />
+   </figure>
+
+3. **Consumo automatizado mediante la API CKAN.** La API permite realizar
+   consultas avanzadas (filtrado, límite de resultados, entre otros) al endpoint
+   `datastore_search` utilizando el identificador del recurso (`resource_id`).
+   Al presionar el botón "API de datos", se pueden ver ejemplos de uso.
+
+   <figure style={{ textAlign:"center" }}>
+     <img src={imgDescargaApi} alt="Uso de la API en Datos.Gob" />
+   </figure>
 
 :::warning
 Por motivos de seguridad, el servidor de datos de la URL de publicación puede
 requerir más de un intento de carga cuando es utilizado mediante un _script_ o aplicación.
 :::
+
+Para más información, consultar la [Guía reutilizador datos.gob](https://datos.gob.cl/guide_faq).
 
 ### ¿Cómo Reutilizo los Datos?
 

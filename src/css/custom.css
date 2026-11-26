@@ -54,6 +54,14 @@
 }
 
 
+.dimensiones-er {
+  overflow-x: auto;
+}
+
+.dimensiones-er .docusaurus-mermaid-container > svg {
+  min-width: 680px;
+}
+
 span.email b {
   display: none;
 }

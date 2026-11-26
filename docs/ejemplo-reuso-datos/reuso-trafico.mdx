@@ -5,179 +5,283 @@ sidebar_position: 3
 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
-import imgReusoBitPbiTransformDim from '@site/static/img/docs/reuso/reuso-parquet-pbi-05-web-csv-pre-transform.png';
+import imgTablasDinamicas from '@site/static/img/docs/ejemplo-reuso-trafico/tablas-dinamicas.png';
 
-Luego de descargar o acceder a los datos especificados en la sección
-de [tráfico aéreo](docs/series/trafico-aereo.mdx),
-a continuación, se presentan ejemplos de cómo reutilizar
-esta serie mensual.
+A continuación, se presentan ejemplos de cómo reutilizar la serie
+[Tráfico Aéreo Mensual](../series/trafico-aereo.mdx) en Excel, Python y SQL.
+Se puede trabajar con el CSV separado por punto y coma (`;`) o, en Excel,
+con el archivo que ya tiene la conexión a Datos.Gob.
 
 ### Herramientas para Reutilizar los Datos
 
-El formato `csv` permite que la información pueda ser procesada en múltiples
-herramientas, lenguajes de programación o aplicaciones de inteligencia de negocios.
+Los ejemplos suman pasajeros de pago (`PASAJEROS`). En Excel se utilizan
+tablas dinámicas para calcular los pasajeros por aeropuerto y por ruta. En las
+demás herramientas se cargan las dos tablas y se presentan tres consultas para
+octubre de 2026 (`Año = 2026`, `Mes = 10`).
 
-Para esta serie especificamente, se realizará el cálculo de tráfico
-aeroportuario de la red primaria y secundaria del país, por lo que
-utilizaremos la [dimensión de aeropuertos también](docs/dimensiones.mdx).
+Para separar salidas y llegadas, se utilizan los campos direccionales
+`ORIG_1` y `DEST_1`. Para sumar el tráfico en ambos sentidos de una ruta,
+se utilizan los campos terminados en `_2`. En el tráfico internacional,
+el origen del par corresponde a Chile. Ver la [descripción de los datos](../series/trafico-aereo.mdx#descripción-de-la-base-de-datos).
 
-Se asume un conocimiento básico de cada una de estas herramientas.
+La [dimensión de aeropuertos](../dimensiones.mdx#dim-aeropuertos) permite unir
+los datos por código IATA y seleccionar los aeropuertos de primera (`P`)
+y segunda (`S`) categoría.
 
-:::warning[🚧 Sección en construcción]
-Los ejemplos de reutilización para esta serie aún están en desarrollo y estarán
-disponibles próximamente.
-:::
-
-{/* TODO: sección en construcción — descomentar cuando los ejemplos estén completos.
+A continuación, con tres herramientas, se describen los pasos a seguir para
+realizar los cálculos principales de pasajeros por aeropuerto o por ruta:
 
 <Tabs>
 
   <TabItem value="excel" label="Excel">
 
-  1. Cargando los datos desde Datos.Gob
+    #### Cargar los Datos
 
-  En Excel 365, se puede ingresar en la sección de "Datos" la url con
-  el enlace al archivo csv:
+    Descargar el archivo de Excel con la conexión a la serie publicada en Datos.Gob.
+    Los datos están en la tabla `Tráfico`. Para cargar la versión más reciente,
+    abrir la pestaña **Datos** y seleccionar **Actualizar todo**.
 
+    <DownloadButton
+      label="Descargar serie en Excel"
+      file="/files/trafico-aereo-dgob.xlsx"
+      filename="trafico-aereo-dgob.xlsx"
+      meta="XLSX · 3,6 MB"
+    />
 
-  Aplicar lo mismo para la dimensión de aeropuertos.
-  
-  2. Con una tabla dinámica.
-  3. Con formula.
-  4. Con modelo de datos.
+    Si se descarga el CSV en vez del Excel, se puede [importar desde **Datos > Desde texto/CSV**](./descarga-datos.mdx#utilizando-el-archivo-descargado).
+    Seleccionar el punto y coma (`;`) como delimitador.
 
-  </TabItem>
-  
-  <TabItem value="powerbi" label="PowerBI">
-    
-    Para cargar el archivo `csv` en PowerBI, se debe seleccionar el botón
-    "Obtener Datos":
+    #### Calcular los Pasajeros de un Aeropuerto
 
-    Luego seleccionar la opción "Text/CSV":
+    Las dos tablas dinámicas de la izquierda muestran los pasajeros salidos
+    y llegados por aeropuerto. La primera agrupa por `ORIG_1` y filtra
+    `ORIG_1_PAIS` por Chile. La segunda agrupa por `DEST_1` y filtra
+    `DEST_1_PAIS` por Chile.
 
-    PowerBI permite cargar un archivo `csv` desde la URL de publicación o desde
-    una ruta local:
-
-    Luego, se debería observar el dataset de tráfico disponible
-    para ser cargado o transformado en PowerQuery:
-
-    PowerBI permite utilizar archivos CSV de la misma forma,
-    por ejemplo con la dimensión de aeropuertos:
-    <figure style={{ textAlign:"center", width:"70%" }}>
-      <img src={imgReusoBitPbiTransformDim} alt="PowerBI" />
+    <figure style={{ textAlign:"center" }}>
+      <img src={imgTablasDinamicas} alt="Tablas dinámicas de pasajeros salidos, llegados y por ruta nacional en mayo de 2026" />
     </figure>
 
-    Con estas dos tablas es posible generar una relación entre ambas:
-
-
-    Finalmente, se puede calcular la cantidad de pasajeros por aeropuerto:
-
+    En la hoja "Análisis" del archivo Excel se encuentran estas tablas y una
+    tercera que suma los pasajeros en ambos sentidos de cada ruta nacional,
+    agrupados por `ORIG_2_N` y `DEST_2_N`.
 
   </TabItem>
 
   <TabItem value="python" label="Python">
 
-    Para cargar el archivo Parquet en Python, se pueden utilizar librerías
-    como [Pandas](https://pandas.pydata.org/), [Polars](https://pola.rs/) o
-    [DuckDB](https://duckdb.org/docs/stable/clients/python/overview.html), entre otras, para lo que
-    se recomienda crear un ambiente virtual primero, por ejemplo, con [`uv`](https://docs.astral.sh/uv/getting-started/).
-    
-    A continuación, se muestran ejemplos con las librerías de Pandas y Polars.
+    Los siguientes ejemplos utilizan Pandas o Polars. Se recomienda crear
+    un ambiente virtual con [`uv`](https://docs.astral.sh/uv/getting-started/).
+    Ejecutar los bloques de la biblioteca elegida en orden para ver el resultado al final de cada celda.
 
     <Tabs>
+
       <TabItem value="pandas" label="Pandas">
 
-        Para que el código funcione, es necesario instalar las librerías de `pandas` y `pyarrow`
+        Instalar `pandas` en el ambiente virtual.
 
         ```bash
-        uv add pandas pyarrow
+        uv add pandas
         ```
 
-        Luego, se pueden realizar operaciones sobre los datos de la siguiente forma:
+        #### 1. Cargar las Tablas
+
+        Cargar el CSV de tráfico y la dimensión de aeropuertos para trabajar con
+        las tablas `trafico` y `dim_aeropuerto`.
 
         ```python
-        from datetime import datetime
-
         import pandas as pd
-        import pytz
 
-        URL_DGOB_BITACORA = (
-            "https://datos.gob.cl/dataset/d5fac3ed-01c7-43f0-9dc4-8970566bc059/"
-            "resource/5bc8842e-d95a-4f8f-8ec6-acfbe700258a/download/bitacora-vuelos.parquet"
+        URL_DGOB_TRAFICO = (
+            "https://datos.gob.cl/dataset/934b4b83-4fd4-476f-b8b4-ec5aa7e9157f/"
+            "resource/23a54a1b-6234-4bfb-b45b-84fa147dc2ec/download/trafico.csv"
         )
         URL_DGOB_DIM_AEROP = (
             "https://datos.gob.cl/dataset/7085b6e0-482a-403a-a569-6f6df4f30f82/"
             "resource/0663a4e0-c224-4ca9-98de-dfa7ec57bdbd/download/dim.aeropuerto.csv"
         )
 
-        # En caso de no querer leer el archivo completo a memoria, utilizar el argumento "filters"
-        # para optimizar la lectura del parquet.
-        operaciones = pd.read_parquet(
-            URL_DGOB_BITACORA,
-            filters=[("dt_operacion", ">=", datetime(2025,1,1, tzinfo=pytz.UTC))]  # Operaciones del 2025 en adelante.
+        trafico = pd.read_csv(URL_DGOB_TRAFICO, sep=";")
+        dim_aeropuerto = pd.read_csv(URL_DGOB_DIM_AEROP)
+        ```
+
+        #### 2. Calcular Pasajeros por Aeropuerto
+
+        Definir el año y el mes. Sumar las salidas por `ORIG_1` y las llegadas
+        por `DEST_1`, juntando los resultados con `concat` por código IATA y
+        nombre, y filtrar los aeropuertos de categoría `P` o `S` (red primaria
+        y secundaria respectivamente).
+
+        ```python
+        anio = 2026
+        mes = 10
+
+        periodo = trafico.query("Año == @anio and Mes == @mes")
+        aeropuertos = dim_aeropuerto.query("categoria in ['P', 'S']")["iata"]
+
+        idx = ["aeropuerto_iata", "aeropuerto_nombre"]
+
+        salidos = (
+            periodo.groupby(["ORIG_1", "ORIG_1_N"])["PASAJEROS"]
+            .sum(min_count=1)
+            .rename_axis(idx)
         )
 
-        # Leer la dimensión de aeropuerto a un DataFrame
-        dim_aeropuerto = pd.read_csv(URL_DGOB_DIM_AEROP)
+        llegados = (
+            periodo.groupby(["DEST_1", "DEST_1_N"])["PASAJEROS"]
+            .sum(min_count=1)
+            .rename_axis(idx)
+        )
 
-        # Para unir la dimensión con la tabla principal
-        operaciones = operaciones.merge(dim_aeropuerto, left_on="aeropuerto_oaci", right_on="oaci")
-
-        # Contar operaciones por aeropuerto.
         (
-            operaciones["aeropuerto_oaci"]
-                .groupby([operaciones["aeropuerto_oaci"], operaciones["nombre_corto"]])
-                .count()
-                .sort_values(ascending=False)
+            pd.concat({"salidos": salidos, "llegados": llegados}, axis=1)
+            .assign(total=lambda df: df[["salidos", "llegados"]].sum(axis=1, min_count=1))
+            .reset_index()
+            .query("aeropuerto_iata in @aeropuertos")
+            .sort_values("total", ascending=False, ignore_index=True)
         )
         ```
+
+        #### 3. Calcular Pasajeros entre Chile y Otros Países
+
+        Para el mismo período, seleccionar el tráfico internacional y sumar los
+        pasajeros por par de países (`ORIG_2_PAIS` y `DEST_2_PAIS`).
+
+        ```python
+        (
+            periodo
+            .query("NAC == 'INTERNACIONAL'")
+            .groupby(["ORIG_2_PAIS", "DEST_2_PAIS"], as_index=False)
+            .agg(total=("PASAJEROS", "sum"))
+            .query("total > 0")
+            .sort_values("total", ascending=False, ignore_index=True)
+        )
+        ```
+
+        #### 4. Identificar las 20 Rutas Nacionales con Más Pasajeros
+
+        Seleccionar el tráfico nacional del período y sumar los pasajeros de
+        cada ruta (`ORIG_2` y `DEST_2`).
+
+        ```python
+        (
+            periodo
+            .query("NAC == 'NACIONAL'")
+            .groupby(["ORIG_2", "DEST_2"], as_index=False)
+            .agg(total=("PASAJEROS", "sum"))
+            .nlargest(20, "total")
+            .reset_index(drop=True)
+        )
+        ```
+
       </TabItem>
 
       <TabItem value="polars" label="Polars">
 
-        Para que el código funcione, es necesario instalar las librerías de `polars` y `pytz`
+        Instalar `polars` en el ambiente virtual.
 
         ```bash
-        uv add polars pytz
+        uv add polars
         ```
 
-        Luego, se pueden realizar operaciones sobre los datos de la siguiente forma:
+        #### 1. Cargar las Tablas
+
+        Cargar el CSV de tráfico y la dimensión de aeropuertos para trabajar con
+        las tablas `trafico` y `dim_aeropuerto`.
 
         ```python
-        from datetime import datetime
-
         import polars as pl
-        import pytz
 
-        URL_DGOB_BITACORA = (
-            "https://datos.gob.cl/dataset/d5fac3ed-01c7-43f0-9dc4-8970566bc059/"
-            "resource/5bc8842e-d95a-4f8f-8ec6-acfbe700258a/download/bitacora-vuelos.parquet"
+        URL_DGOB_TRAFICO = (
+            "https://datos.gob.cl/dataset/934b4b83-4fd4-476f-b8b4-ec5aa7e9157f/"
+            "resource/23a54a1b-6234-4bfb-b45b-84fa147dc2ec/download/trafico.csv"
         )
         URL_DGOB_DIM_AEROP = (
             "https://datos.gob.cl/dataset/7085b6e0-482a-403a-a569-6f6df4f30f82/"
             "resource/0663a4e0-c224-4ca9-98de-dfa7ec57bdbd/download/dim.aeropuerto.csv"
         )
 
-        # Definir la operación de carga de los datos con un LazyFrame.
-        lazy_ops = (
-            pl.scan_parquet(URL_DGOB_BITACORA)
-              .filter(
-                  pl.col("dt_operacion").dt.convert_time_zone("UTC") >= datetime(2025, 1, 1, tzinfo=pytz.UTC)
-              )
+        trafico = pl.read_csv(URL_DGOB_TRAFICO, separator=";")
+        dim_aeropuerto = pl.read_csv(URL_DGOB_DIM_AEROP)
+        ```
+
+        #### 2. Calcular Pasajeros por Aeropuerto
+
+        Definir el año y el mes. Usar `ORIG_1` para las salidas y `DEST_1` para
+        las llegadas. Unir los movimientos con la dimensión por código IATA, y luego
+        seleccionar las categorías `P` y `S` sumando los pasajeros por aeropuerto.
+
+        ```python
+        anio = 2026
+        mes = 10
+
+        periodo = trafico.filter(Año=anio, Mes=mes)
+
+        salidas = periodo.select(
+            aeropuerto_iata="ORIG_1",
+            aeropuerto_nombre="ORIG_1_N",
+            salidos="PASAJEROS",
         )
 
-        # Dimensiones.
-        dim_aeropuerto = pl.scan_csv(URL_DGOB_DIM_AEROP)
+        llegadas = periodo.select(
+            aeropuerto_iata="DEST_1",
+            aeropuerto_nombre="DEST_1_N",
+            llegados="PASAJEROS",
+        )
 
-        # Contar operaciones por aeropuerto.
+        aeropuertos = dim_aeropuerto.filter(
+            pl.col("categoria").is_in(["P", "S"])
+        )
+
         (
-            lazy_ops
-              .join(dim_aeropuerto, left_on="aeropuerto_oaci", right_on="oaci", how="inner")
-              .group_by(["aeropuerto_oaci", "nombre_corto"])
-              .agg(pl.len().alias("n_operaciones"))
-              .sort("n_operaciones", descending=True)
-        ).collect()
+            pl.concat([salidas, llegadas], how="diagonal")
+            .join(
+                aeropuertos,
+                left_on="aeropuerto_iata",
+                right_on="iata",
+                how="semi",
+            )
+            .group_by("aeropuerto_iata", "aeropuerto_nombre")
+            .agg(pl.sum("salidos", "llegados"))
+            .with_columns(total=pl.col("salidos") + pl.col("llegados"))
+            .sort("total", descending=True)
+        )
         ```
+
+        #### 3. Calcular Pasajeros entre Chile y Otros Países
+
+        Para el mismo período, seleccionar el tráfico internacional y sumar los
+        pasajeros por par de países (`ORIG_2_PAIS` y `DEST_2_PAIS`). Mantener
+        los pares con un total mayor que cero y ordenar de mayor a menor.
+
+        ```python
+        (
+            periodo
+            .filter(NAC="INTERNACIONAL")
+            .group_by("ORIG_2_PAIS", "DEST_2_PAIS")
+            .agg(total=pl.sum("PASAJEROS"))
+            .filter(pl.col("total") > 0)
+            .sort("total", descending=True)
+        )
+        ```
+
+        #### 4. Identificar las 20 Rutas Nacionales con Más Pasajeros
+
+        Seleccionar el tráfico nacional del período y sumar los pasajeros de
+        cada ruta (`ORIG_2` y `DEST_2`). Ordenar por total y conservar las
+        primeras 20 rutas.
+
+        ```python
+        (
+            periodo
+            .filter(NAC="NACIONAL")
+            .group_by("ORIG_2", "DEST_2")
+            .agg(total=pl.sum("PASAJEROS"))
+            .sort("total", descending=True)
+            .head(20)
+        )
+        ```
+
       </TabItem>
 
     </Tabs>
@@ -186,118 +290,107 @@ disponibles próximamente.
 
   <TabItem value="sql" label="SQL">
 
-    Utilizando [DuckDB](https://duckdb.org/docs/stable/), es posible trabajar los datos
-    directamente desde la URL a través de SQL.
-    Teniendo instalado este programa, en conjunto con una aplicación de análisis de datos como
-    [JupyterLab](https://github.com/jupyterlab/jupyterlab) o [DBeaver](https://dbeaver.io/)
-    se puede manipular el archivo.
+    El siguiente ejemplo utiliza [DuckDB](https://duckdb.org/docs/stable/).
+    Ejecutar los bloques en orden, en la misma sesión, para reutilizar las tablas
+    y las variables del período.
 
-    A continuación se presenta un ejemplo de cómo cargar el archivo Parquet en conjunto con los
-    archivos de dimensiones aeronáuticas (CSV) desde la URL de publicación:
+    #### 1. Cargar las Tablas
+
+    Cargar el CSV de tráfico y la dimensión de aeropuertos para trabajar con
+    las tablas `trafico` y `dim_aeropuerto`.
 
     ```sql
-    CREATE OR REPLACE TABLE main.bitacora_dgac AS
-    FROM 
-        'https://datos.gob.cl/dataset/d5fac3ed-01c7-43f0-9dc4-8970566bc059/resource/5bc8842e-d95a-4f8f-8ec6-acfbe700258a/download/bitacora-vuelos.parquet' bd
-        -- Opcion alternativa desde una ruta en el computador.
-        -- 'C:\ruta\al\archivo\bitacora-vuelos.parquet'
-    WHERE
-        bd.dt_operacion >= TIMESTAMP '2025-01-01'  -- Opcional
+    CREATE OR REPLACE TABLE trafico AS
+    FROM
+        read_csv(
+            'https://datos.gob.cl/dataset/934b4b83-4fd4-476f-b8b4-ec5aa7e9157f/resource/23a54a1b-6234-4bfb-b45b-84fa147dc2ec/download/trafico.csv',
+            delim = ';',
+            HEADER = true
+        )  -- Solo la ruta es necesaria con Duckdb.
     ;
-    CREATE OR REPLACE TABLE main.dim_aeropuerto AS
-    FROM 
+    CREATE OR REPLACE TABLE dim_aeropuerto AS
+    FROM
         'https://datos.gob.cl/dataset/7085b6e0-482a-403a-a569-6f6df4f30f82/resource/0663a4e0-c224-4ca9-98de-dfa7ec57bdbd/download/dim.aeropuerto.csv'
     ;
-    CREATE OR REPLACE TABLE main.dim_aerolinea AS
-    FROM 
-        'https://datos.gob.cl/dataset/7085b6e0-482a-403a-a569-6f6df4f30f82/resource/4d3c30d3-a7e1-40ef-9ec3-1af6a7b5164c/download/dim.aerolinea.csv'
-    ;
-    CREATE OR REPLACE TABLE main.dim_actividad AS
-    FROM 
-        'https://datos.gob.cl/dataset/7085b6e0-482a-403a-a569-6f6df4f30f82/resource/ca67dae0-8b11-49a5-b2d4-8cca5bc2ca4b/download/dim.actividad_dgac.csv'
-    ;
     ```
 
-    Luego, es posible unir todas las tablas de la siguiente forma:
+    #### 2. Calcular Pasajeros por Aeropuerto
+
+    Definir el año y el mes. Crear un movimiento de salida (`ORIG_1`) y uno
+    de llegada (`DEST_1`). Unir con la dimensión por código IATA para filtrar
+    los aeropuertos de categoría `P` o `S` y sumar las salidas y llegadas por
+    código IATA y nombre.
 
     ```sql
+    SET VARIABLE anio = 2026;
+    SET VARIABLE mes = 10;
     SELECT
-        bd.*
-        ,da.descripcion    AS actividad
-        ,dp.nombre_corto   AS aeropuerto_desc
-        ,dpod.nombre_corto AS aeropuerto_orig_dest_desc
-        ,dl.nombre         AS nombre_aerolinea
+        m.aeropuerto_iata
+        ,m.aeropuerto_nombre
+        ,SUM(t.PASAJEROS) FILTER (WHERE m.tipo = 'salidos')  AS salidos
+        ,SUM(t.PASAJEROS) FILTER (WHERE m.tipo = 'llegados') AS llegados
+        ,SUM(t.PASAJEROS) AS total
     FROM
-        main.bitacora_dgac            bd
-        JOIN main.dim_actividad       da   ON da.codigo = bd.actividad_cod
-        LEFT JOIN main.dim_aeropuerto dp   ON dp.oaci   = bd.aeropuerto_oaci
-        LEFT JOIN main.dim_aerolinea  dl   ON dl.oaci   = bd.aerolinea_dgac
-        LEFT JOIN main.dim_aeropuerto dpod ON dpod.oaci = bd.aeropuerto_dgac_orig_dest
-    ORDER BY
-        bd.dt_operacion
-    LIMIT 10
-    ;
-    ```
-    
-    Finalmente, es posible contar las operaciones por aeropuerto:
-
-    ```sql
-    SELECT
-        bd.aeropuerto_oaci
-        ,dp.nombre_corto   AS aeropuerto_desc
-        ,COUNT(*)          AS n_operaciones
-    FROM
-        main.bitacora_dgac            bd
-        JOIN main.dim_actividad       da   ON da.codigo = bd.actividad_cod
-        LEFT JOIN main.dim_aeropuerto dp   ON dp.oaci   = bd.aeropuerto_oaci
-        LEFT JOIN main.dim_aerolinea  dl   ON dl.oaci   = bd.aerolinea_dgac
-        LEFT JOIN main.dim_aeropuerto dpod ON dpod.oaci = bd.aeropuerto_dgac_orig_dest
+        trafico t
+        CROSS JOIN LATERAL (
+            VALUES
+                ('salidos',  t.ORIG_1, t.ORIG_1_N),
+                ('llegados', t.DEST_1, t.DEST_1_N)
+        ) m(tipo, aeropuerto_iata, aeropuerto_nombre)
+        JOIN dim_aeropuerto dp ON dp.iata = m.aeropuerto_iata
+    WHERE
+        t.Año = $anio
+        AND t.Mes = $mes
+        AND dp.categoria IN ('P', 'S')
     GROUP BY ALL
-    ORDER BY
-        n_operaciones DESC
+    ORDER BY total DESC
     ;
     ```
 
-  </TabItem>
+    #### 3. Calcular Pasajeros entre Chile y Otros Países
 
-  <TabItem value="rlang" label="R">
-    Es recomendado tener instalado [`renv`](https://rstudio.github.io/renv/) para crear un ambiente
-    virtual en R. Luego, para instalar las librerías necesarias, se puede utilizar el siguiente código:
+    Para el mismo período, seleccionar el tráfico internacional y sumar los
+    pasajeros por par de países (`ORIG_2_PAIS` y `DEST_2_PAIS`).
 
-    ```r
-    install.packages(c("lubridate", "tidyverse", "arrow"))
+    ```sql
+    SELECT
+        t.ORIG_2_PAIS
+        ,t.DEST_2_PAIS
+        ,SUM(t.PASAJEROS) AS total
+    FROM
+        trafico t
+    WHERE
+        t.Año = $anio
+        AND t.Mes = $mes
+        AND t.NAC = 'INTERNACIONAL'
+    GROUP BY ALL
+    HAVING total > 0
+    ORDER BY total DESC
+    ;
     ```
 
-    Finalmente, teniendo las librerías instaladas, se pueden realizar
-    operaciones sobre los datos de la siguiente forma:
+    #### 4. Identificar las 20 Rutas Nacionales con Más Pasajeros
 
-    ```r
-    # Ruta a archivo parquet. Cambiar!
-    PATH_DGOB_BITACORA <- "path/a/bitacora-vuelos.parquet"
-    URL_DGOB_DIM_AEROP <- paste0(
-      "https://datos.gob.cl/dataset/7085b6e0-482a-403a-a569-6f6df4f30f82/",
-      "resource/0663a4e0-c224-4ca9-98de-dfa7ec57bdbd/download/dim.aeropuerto.csv"
-    )
+    Seleccionar el tráfico nacional del período y sumar los pasajeros de
+    cada ruta (`ORIG_2` y `DEST_2`).
 
-    # Lectura del archivo parquet desde una ruta.
-    operaciones <- arrow::open_dataset(PATH_DGOB_BITACORA) |>
-      dplyr::filter(dt_operacion >= as.POSIXct("2025-01-01", tz = "UTC")) |>
-      dplyr::collect()
-
-    # Dimensión de aeropuerto.
-    dim_aeropuerto <- readr::read_csv(URL_DGOB_DIM_AEROP)
-
-    # Joining de bitacora con dimensión de aeropuertos
-    operaciones <- merge(operaciones, dim_aeropuerto, by.x = "aeropuerto_oaci", by.y = "oaci")
-
-    # Counting operations by airport and sorting
-    operaciones |>
-      dplyr::group_by(aeropuerto_oaci, nombre_corto) |>
-      dplyr::summarise(count = dplyr::n(), .groups = "drop") |>
-      dplyr::arrange(desc(count))
+    ```sql
+    SELECT
+        t.ORIG_2
+        ,t.DEST_2
+        ,SUM(t.PASAJEROS) AS total
+    FROM
+        trafico t
+    WHERE
+        t.Año = $anio
+        AND t.Mes = $mes
+        AND t.NAC = 'NACIONAL'
+    GROUP BY ALL
+    ORDER BY total DESC
+    LIMIT 20
+    ;
     ```
+
   </TabItem>
 
 </Tabs>
-
-*/}

@@ -24,17 +24,23 @@ series de datos.
   <ExternalButton label="Dimensión Actividad" url="https://datos.gob.cl/dataset/dimensiones-aeronauticas/resource/ca67dae0-8b11-49a5-b2d4-8cca5bc2ca4b" />
 </ExternalButtonGroup>
 
-A continuación, el diagrama ([ER](https://en.wikipedia.org/wiki/Entity%E2%80%93relationship_model#Cardinalities))
-muestra las relaciones entre estas dimensiones y las tablas de series:
+El diagrama de [entidad-relación](https://en.wikipedia.org/wiki/Entity%E2%80%93relationship_model#Cardinalities)
+muestra las claves que vinculan las series con sus dimensiones.
+
+<div className="dimensiones-er" role="region" aria-label="Diagrama de relaciones entre las dimensiones y las series" tabIndex={0}>
 
 ```mermaid
 erDiagram
+    direction TB
+
     dim_aeropuerto {
         string oaci
+        string iata
     }
     
     dim_aerolinea {
         string oaci
+        string iata
     }
 
     dim_actividad {
@@ -51,14 +57,28 @@ erDiagram
     operaciones_aeropuerto {
         string aeropuerto_oaci FK
     }
+
+    trafico {
+        string Cod_Operador FK
+        string ORIG_1 FK
+        string DEST_1 FK
+        string ORIG_2 FK
+        string DEST_2 FK
+    }
     
     dim_aeropuerto ||--o{ bitacora : "aeropuerto_dgac_orig_dest"
     dim_aeropuerto ||--|{ bitacora : "aeropuerto_oaci"
     dim_aerolinea ||--o{ bitacora : "aerolinea_dgac"
     dim_actividad ||--|{ bitacora : "cod_actividad"
     dim_aeropuerto ||--|{ operaciones_aeropuerto : "aeropuerto_oaci"
+    trafico }o..o| dim_aerolinea : "Cod_Operador → iata"
+    trafico }o..o| dim_aeropuerto : "ORIG_1 / DEST_1 → iata"
 ```
-Se omite el resto de las columnas de las tablas para simplificar el diagrama.
+
+</div>
+
+En `trafico`, las claves por ruta `ORIG_2` y `DEST_2` también se vinculan
+con `dim_aeropuerto.iata`.
 
 :::warning
 La información que se presenta dentro de las dimensiones está
@@ -87,8 +107,8 @@ y [OurAirports](https://ourairports.com/).
 
 ## Dim Aerolíneas
 
-Contiene la descripción de las aerolíneas que operan
-(u operaron en algún momento) en Chile.
+Contiene la descripción de algunas de las aerolíneas principales que operan
+(u operaron en algún momento) en Chile. Este listado no es exhaustivo.
 
 <CsvDocTable csvData={DimAerolineaCsv} />
 

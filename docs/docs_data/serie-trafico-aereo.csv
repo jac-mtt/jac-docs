@@ -21,6 +21,6 @@ NAC,string,Identificador de tipo de tráfico (nacional o internacional).
 PAX_LIB,int,Número de pasajeros libres de pago.
 PASAJEROS,int,Número de pasajeros de pago.
 CAR_LIB,numeric,Carga libre de pago (Kg).
-CARGA_TON,numeric,Carga total (Ton).
+CARGA (Ton),numeric,Carga total (Ton).
 CORREO,numeric,Correo de pago (Kg).
 Distancia,numeric,Distancia lineal entre el origen y el destino.

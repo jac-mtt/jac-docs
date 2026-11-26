@@ -94,10 +94,8 @@ const config: Config = {
   themeConfig: {
     // Replace with your project's social card
     image: "img/avatar_gobcl.png",
-    markdown: {
-      mermaid: {
-        theme: { light: "neutral", dark: "forest" },
-      },
+    mermaid: {
+      theme: { light: "redux-color", dark: "redux-dark-color" },
     },
     navbar: {
       title: "JAC",
